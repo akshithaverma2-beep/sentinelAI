@@ -14,6 +14,12 @@ function classificationClass(classification) {
   return 'badge-normal';
 }
 
+function statusClass(code) {
+  if (code >= 500) return 'status-code-err';
+  if (code >= 400) return 'status-code-warn';
+  return 'status-code-ok';
+}
+
 export default function TrafficTable({
   events,
   selectedId,
@@ -22,19 +28,20 @@ export default function TrafficTable({
   onFilterChange,
 }) {
   return (
-    <div className="panel">
+    <div className="glass-panel panel">
       <div className="panel-header">
         <div>
           <h2 className="panel-title">
             <Terminal size={17} color="#22d3ee" />
-            Simulated Web Traffic Stream
+            Traffic Activity Stream
+            <span className="badge badge-normal mono">{events.length}</span>
           </h2>
           <span className="panel-subtitle">
-            Click any event to inspect Isolation Forest scoring &amp; AI explanation
+            Select any request row to inspect Isolation Forest scoring &amp; AI explanation
           </span>
         </div>
 
-        <div className="filter-tabs">
+        <div className="filter-tabs" role="tablist" aria-label="Traffic filter">
           <button
             className={`tab-btn ${filterMode === 'all' ? 'active' : ''}`}
             onClick={() => onFilterChange('all')}
@@ -61,6 +68,7 @@ export default function TrafficTable({
           <thead>
             <tr>
               <th>Time (UTC)</th>
+              <th>Source IP</th>
               <th>Method</th>
               <th>Endpoint</th>
               <th>Status</th>
@@ -72,7 +80,7 @@ export default function TrafficTable({
           <tbody>
             {events.length === 0 ? (
               <tr>
-                <td colSpan={7} style={{ textAlign: 'center', color: '#64748b', padding: '24px' }}>
+                <td colSpan={8} style={{ textAlign: 'center', color: '#64748b', padding: '28px' }}>
                   No events match the current filter.
                 </td>
               </tr>
@@ -84,13 +92,25 @@ export default function TrafficTable({
                   onClick={() => onSelect(ev)}
                 >
                   <td className="mono">{ev.timestamp?.slice(11, 19) || ev.timestamp}</td>
-                  <td className="mono" style={{ fontWeight: 700, color: '#22d3ee' }}>
-                    {ev.method}
+                  <td className="mono" style={{ color: '#94a3b8' }}>
+                    {ev.source_ip || '127.0.0.1'}
                   </td>
-                  <td className="mono" style={{ maxWidth: 210, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <td>
+                    <span className="method-chip mono">{ev.method}</span>
+                  </td>
+                  <td
+                    className="mono"
+                    title={ev.endpoint}
+                    style={{
+                      maxWidth: 190,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
                     {ev.endpoint}
                   </td>
-                  <td className="mono">{ev.status_code}</td>
+                  <td className={`mono ${statusClass(ev.status_code)}`}>{ev.status_code}</td>
                   <td className="mono">{Math.round(ev.response_time_ms)} ms</td>
                   <td>
                     <span className={`badge ${classificationClass(ev.classification)}`}>

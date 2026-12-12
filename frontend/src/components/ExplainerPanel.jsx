@@ -1,29 +1,46 @@
 import React from 'react';
-import { BrainCircuit, ShieldCheck } from 'lucide-react';
+import { BrainCircuit, ShieldCheck, AlertOctagon, Sparkles } from 'lucide-react';
+
+function riskBadgeClass(risk) {
+  const val = (risk || '').toLowerCase();
+  if (val === 'high') return 'badge-high';
+  if (val === 'medium') return 'badge-medium';
+  return 'badge-low';
+}
 
 export default function ExplainerPanel({ event }) {
   if (!event) {
     return (
-      <div className="panel">
+      <div className="glass-panel panel explainer-panel">
         <h2 className="panel-title">
-          <BrainCircuit size={17} color="#22d3ee" />
+          <BrainCircuit size={17} color="#a78bfa" />
           AI Security Explainer
         </h2>
-        <p style={{ color: '#64748b', fontSize: '0.84rem', margin: 0 }}>
-          Select any traffic event or alert to view its Isolation Forest score, feature deviations, plain-English explanation, and defensive recommendations.
+        <p style={{ color: '#94a3b8', fontSize: '0.83rem', margin: 0, lineHeight: 1.55 }}>
+          Select any traffic event or security alert to inspect its Isolation Forest anomaly score, feature deviations, plain-English AI explanation, and defensive recommendations.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="panel">
+    <div className="glass-panel panel explainer-panel">
       <div className="panel-header">
-        <h2 className="panel-title">
-          <BrainCircuit size={17} color="#22d3ee" />
-          AI Security Explainer
-        </h2>
-        <span className="badge badge-normal mono">Event #{event.id}</span>
+        <div>
+          <h2 className="panel-title">
+            <BrainCircuit size={17} color="#a78bfa" />
+            AI Security Explainer
+          </h2>
+          <span className="panel-subtitle">
+            {event.scenario_label || 'Real-time ML telemetry analysis'}
+          </span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span className={`badge ${riskBadgeClass(event.risk_level)}`}>
+            {event.risk_level} Risk
+          </span>
+          <span className="badge badge-ai mono">#{event.id}</span>
+        </div>
       </div>
 
       <div className="meta-grid">
@@ -50,13 +67,19 @@ export default function ExplainerPanel({ event }) {
       </div>
 
       <div>
-        <div className="section-label">Plain-English AI Explanation</div>
+        <div className="section-label">
+          <Sparkles size={13} color="#a78bfa" />
+          Plain-English AI Explanation
+        </div>
         <div className="explainer-box">{event.explanation}</div>
       </div>
 
       {event.flagged_reasons && event.flagged_reasons.length > 0 && (
         <div>
-          <div className="section-label">Why It Was Flagged</div>
+          <div className="section-label" style={{ color: '#fbbf24' }}>
+            <AlertOctagon size={13} color="#fbbf24" />
+            Why It Was Flagged
+          </div>
           <ul className="reason-list">
             {event.flagged_reasons.map((reason, idx) => (
               <li key={idx}>{reason}</li>
@@ -66,8 +89,8 @@ export default function ExplainerPanel({ event }) {
       )}
 
       <div>
-        <div className="section-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <ShieldCheck size={14} />
+        <div className="section-label" style={{ color: '#34d399' }}>
+          <ShieldCheck size={13} color="#34d399" />
           Safe Defensive Recommendations
         </div>
         <ul className="rec-list">
